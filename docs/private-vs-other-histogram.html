@@ -1,0 +1,181 @@
+<!doctype html>
+<notebook theme="glacier">
+  <title>PAES 2026: Comparación de Puntajes - Colegios Privados vs Otros</title>
+
+  <script id="1" type="text/markdown">
+    # PAES 2026: Comparación de Puntajes
+    ## Colegios Privados vs Otros Establecimientos
+
+    Por Ernesto Laval (@elaval)
+
+    Un análisis comparativo de la distribución de puntajes PAES 2026 entre colegios particulares pagados y otros establecimientos educacionales.
+  </script>
+
+  <script id="2" type="text/markdown">
+    ## Contexto
+
+    Este análisis compara la distribución de puntajes promedio PAES 2026 (promedio entre Competencia Lectora y Matemática 1) entre dos grupos de establecimientos:
+
+    * **Colegios Privados**: Establecimientos particulares pagados (GRUPO_DEPENDENCIA = 1)
+    * **Otros Establecimientos**: Incluye particulares subvencionados, municipales y servicios locales (GRUPO_DEPENDENCIA = 2, 3, 4)
+
+    **Fuente:** Datos abiertos DEMRE, Portal Bases de Datos, Universidad de Chile. Disponible en: https://portal-transparencia.demre.cl/portal-base-datos (consulta: 5 enero 2026).
+  </script>
+
+  <script id="3" type="text/markdown">
+    ## Resumen de Datos
+
+    Total de estudiantes analizados: **${d3.format(",")(datosEstudiantes.length)}**
+
+    * Colegios Privados: **${d3.format(",")(datosEstudiantes.filter(d => d.tipoEscuela === "Privado").length)}** estudiantes (${d3.format(".1%")(datosEstudiantes.filter(d => d.tipoEscuela === "Privado").length / datosEstudiantes.length)})
+    * Otros Establecimientos: **${d3.format(",")(datosEstudiantes.filter(d => d.tipoEscuela === "Otro").length)}** estudiantes (${d3.format(".1%")(datosEstudiantes.filter(d => d.tipoEscuela === "Otro").length / datosEstudiantes.length)})
+  </script>
+
+  <script id="4" type="text/markdown">
+    ## Distribución de Puntajes: Comparación Privados vs Otros
+
+    El siguiente histograma muestra la distribución porcentual de los puntajes promedio PAES 2026 para ambos grupos de establecimientos.
+
+    Las barras semitransparentes permiten ver cómo se superponen ambas distribuciones. Cada barra representa el **porcentaje** de estudiantes en ese rango de puntaje dentro de cada grupo.
+  </script>
+
+  <script id="5" type="text/x-typescript">
+    Plot.plot({
+      title: "Distribución de Puntajes PAES 2026 por Tipo de Establecimiento",
+      subtitle: "Comparación porcentual entre Colegios Privados y Otros Establecimientos",
+      caption: "Fuente: Datos abiertos DEMRE, https://demre.cl/portales/condiciones-uso-informacion-datos-abiertos",
+      width,
+      height: 600,
+
+      color: {
+        legend: true,
+        domain: ["Privado", "Otro"],
+        range: ["steelblue", "darkorange"]
+      },
+
+      x: {
+        label: "Puntaje promedio PAES 2026 →",
+        domain: [150, 850]
+      },
+      y: {
+        label: "↑ Porcentaje de estudiantes (%)",
+        percent: true
+      },
+
+      marks: [
+        // Histogram for private schools
+        Plot.rectY(
+          datosEstudiantes.filter(d => d.tipoEscuela === "Privado"),
+          Plot.binX(
+            {
+              y: (bin) => bin.length / datosEstudiantes.filter(d => d.tipoEscuela === "Privado").length
+            },
+            {
+              x: "PROMEDIO",
+              fill: "tipoEscuela",
+              fillOpacity: 0.6,
+              thresholds: 35
+            }
+          )
+        ),
+        // Histogram for other schools
+        Plot.rectY(
+          datosEstudiantes.filter(d => d.tipoEscuela === "Otro"),
+          Plot.binX(
+            {
+              y: (bin) => bin.length / datosEstudiantes.filter(d => d.tipoEscuela === "Otro").length
+            },
+            {
+              x: "PROMEDIO",
+              fill: "tipoEscuela",
+              fillOpacity: 0.6,
+              thresholds: 35
+            }
+          )
+        ),
+        Plot.ruleY([0])
+      ]
+    })
+  </script>
+
+  <script id="6" type="text/markdown">
+    ## Estadísticas Descriptivas
+
+    ### Colegios Privados (Particulares Pagados)
+    * Promedio: **${d3.format(".1f")(d3.mean(datosEstudiantes.filter(d => d.tipoEscuela === "Privado"), d => d.PROMEDIO))}** puntos
+    * Mediana: **${d3.format(".1f")(d3.median(datosEstudiantes.filter(d => d.tipoEscuela === "Privado"), d => d.PROMEDIO))}** puntos
+    * Desviación estándar: **${d3.format(".1f")(d3.deviation(datosEstudiantes.filter(d => d.tipoEscuela === "Privado"), d => d.PROMEDIO))}** puntos
+
+    ### Otros Establecimientos
+    * Promedio: **${d3.format(".1f")(d3.mean(datosEstudiantes.filter(d => d.tipoEscuela === "Otro"), d => d.PROMEDIO))}** puntos
+    * Mediana: **${d3.format(".1f")(d3.median(datosEstudiantes.filter(d => d.tipoEscuela === "Otro"), d => d.PROMEDIO))}** puntos
+    * Desviación estándar: **${d3.format(".1f")(d3.deviation(datosEstudiantes.filter(d => d.tipoEscuela === "Otro"), d => d.PROMEDIO))}** puntos
+  </script>
+
+  <script id="7" type="text/markdown">
+    ## Hallazgos Clave
+
+    La visualización revela diferencias importantes entre ambos grupos:
+
+    1. **Forma de la distribución**: Los colegios privados tienden a mostrar una distribución más desplazada hacia puntajes superiores, mientras que otros establecimientos presentan una distribución más amplia.
+
+    2. **Dispersión**: La variabilidad en los puntajes puede diferir significativamente entre ambos grupos, reflejando la heterogeneidad dentro del sistema educativo.
+
+    3. **Sobreposición**: A pesar de las diferencias en los promedios, existe una considerable sobreposición entre ambas distribuciones, indicando que estudiantes de alto rendimiento provienen de todo tipo de establecimientos.
+  </script>
+
+  <script id="8" type="text/markdown">
+    ## Conclusiones
+
+    Este análisis muestra que:
+
+    * Aunque existen diferencias en los promedios entre colegios privados y otros establecimientos, **la distribución de puntajes se superpone significativamente**.
+
+    * Una proporción considerable de estudiantes de "otros establecimientos" obtiene puntajes comparables o superiores a los de colegios privados.
+
+    * El sistema educativo chileno presenta **diversidad en el rendimiento** independientemente del tipo de financiamiento del establecimiento.
+
+    ### Limitaciones
+
+    Este análisis no considera:
+    * El contexto socioeconómico de los estudiantes
+    * El valor agregado proporcionado por cada establecimiento
+    * Variables como la condición de estudiante prioritario o preferente
+
+    Un análisis más completo requeriría incorporar estas dimensiones para una comprensión más profunda de la calidad educativa.
+
+    ---
+
+    *Análisis basado en datos oficiales del DEMRE para el proceso de admisión 2026.*
+  </script>
+
+  <!-- Data Loading -->
+  <script id="10" type="application/sql" hidden database="duckdb" output="datosEstudiantes">
+    SELECT
+      paes.RBD,
+      CLEC_REG_ACTUAL,
+      MATE1_REG_ACTUAL,
+      (CLEC_REG_ACTUAL + MATE1_REG_ACTUAL) / 2 as PROMEDIO,
+      GRUPO_DEPENDENCIA,
+      CASE
+        WHEN GRUPO_DEPENDENCIA = 1 THEN 'Privado'
+        ELSE 'Otro'
+      END as tipoEscuela
+    FROM "data/Rinden_Admisión2026/ArchivoC_Adm2026REG.csv" paes
+    WHERE SITUACION_EGRESO = 1
+      AND CLEC_REG_ACTUAL > 0
+      AND MATE1_REG_ACTUAL > 0
+      AND GRUPO_DEPENDENCIA IS NOT NULL
+    ORDER BY PROMEDIO DESC
+  </script>
+
+  <!-- Observable configuration -->
+  <script id="11" type="text/x-typescript" hidden>
+    import {config} from "observable:@elaval/utils"
+  </script>
+
+  <script id="12" type="text/x-typescript" hidden>
+    config.d3Config.setLocaleD3_ES()
+  </script>
+
+</notebook>
